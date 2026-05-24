@@ -9,7 +9,12 @@ import { mountPanel, openPanelWithDraft } from './panel';
 // finding it. The textarea is the canonical anchor.
 
 const BUTTON_ID = 'x-preflight-btn';
-const BUTTON_LABEL = 'Pre-flight';
+
+const ICON_SVG = `
+<svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+  <path d="M5 5 L15 15 M15 5 L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="15.5" cy="4.5" r="2.8" fill="#00ba7c"/>
+</svg>`;
 
 let panelMounted = false;
 
@@ -55,29 +60,45 @@ function findToolbars(): HTMLElement[] {
 
 function injectButton(toolbar: HTMLElement) {
   if (toolbar.querySelector(`#${BUTTON_ID}`)) return;
+  // X's compose toolbar splits into icon-row (left) and Post button (right).
+  // Append into the icon-row's direct child so we sit alongside image/GIF/poll
+  // icons, not next to the Post button.
+  const iconRow = (toolbar.firstElementChild ?? toolbar) as HTMLElement;
+
   const btn = document.createElement('button');
   btn.id = BUTTON_ID;
   btn.type = 'button';
-  btn.textContent = BUTTON_LABEL;
   btn.setAttribute('aria-label', 'Pre-flight score this draft');
+  btn.title = 'Pre-flight (Ctrl+Shift+P)';
+  btn.innerHTML = ICON_SVG;
   Object.assign(btn.style, {
-    marginLeft: '8px',
-    padding: '6px 12px',
+    width: '34px',
+    height: '34px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0',
+    marginInline: '2px',
     borderRadius: '9999px',
-    border: '1px solid currentColor',
+    border: '0',
     background: 'transparent',
-    color: 'inherit',
-    font: 'inherit',
-    fontSize: '13px',
-    fontWeight: '600',
+    color: 'rgb(29, 155, 240)',
     cursor: 'pointer',
-    opacity: '0.9',
+    transition: 'background-color 120ms',
   } satisfies Partial<CSSStyleDeclaration>);
-  btn.addEventListener('mouseenter', () => (btn.style.opacity = '1'));
-  btn.addEventListener('mouseleave', () => (btn.style.opacity = '0.9'));
-  btn.addEventListener('click', triggerPreflight);
-  toolbar.appendChild(btn);
-  console.log('[x-preflight] injected pill button into toolbar');
+  btn.addEventListener('mouseenter', () => {
+    btn.style.backgroundColor = 'rgba(29, 155, 240, 0.1)';
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.backgroundColor = 'transparent';
+  });
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerPreflight();
+  });
+  iconRow.appendChild(btn);
+  console.log('[x-preflight] injected icon button into toolbar');
 }
 
 const observer = new MutationObserver(() => {
