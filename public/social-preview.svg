@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#15202b"/>
+
+  <!-- Logo (brand mark unchanged: blue tile, white X, green dot) -->
+  <g transform="translate(180, 200)">
+    <rect width="240" height="240" rx="52" ry="52" fill="#1d9bf0"/>
+    <path d="M 70 70 L 170 170 M 170 70 L 70 170"
+          stroke="white"
+          stroke-width="30"
+          stroke-linecap="round"
+          fill="none"/>
+    <circle cx="190" cy="50" r="26" fill="#00ba7c" stroke="#15202b" stroke-width="6"/>
+  </g>
+
+  <!-- Wordmark + tagline -->
+  <text x="500" y="298"
+        fill="white"
+        font-family="Segoe UI, Arial, sans-serif"
+        font-size="92"
+        font-weight="800">X Pre-flight</text>
+  <text x="500" y="368"
+        fill="#8b98a5"
+        font-family="Segoe UI, Arial, sans-serif"
+        font-size="34"
+        font-weight="400">Score X drafts against the documented</text>
+  <text x="500" y="412"
+        fill="#8b98a5"
+        font-family="Segoe UI, Arial, sans-serif"
+        font-size="34"
+        font-weight="400">algorithm weights before you post.</text>
+  <text x="500" y="510"
+        fill="#536471"
+        font-family="Segoe UI, Arial, sans-serif"
+        font-size="22"
+        font-weight="500">MIT &#8226; github.com/PythonLuvr/x-preflight</text>
+</svg>
