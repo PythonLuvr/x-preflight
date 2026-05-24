@@ -1,6 +1,10 @@
-# X Pre-flight
+<p align="center">
+  <img src="public/icons/icon-128.png" alt="X Pre-flight logo" width="128" height="128">
+</p>
 
-Score X (Twitter) drafts against the documented X algorithm signal weights before you hit Post.
+<h1 align="center">X Pre-flight</h1>
+
+<p align="center">Score X (Twitter) drafts against the documented X algorithm signal weights before you hit Post.</p>
 
 No third-party API key. The extension talks to a local daemon on your own machine, which shells out to the Gemini CLI under your OAuth subscription. Your drafts never touch a server we control.
 
