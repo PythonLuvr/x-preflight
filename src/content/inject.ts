@@ -60,10 +60,20 @@ function findToolbars(): HTMLElement[] {
 
 function injectButton(toolbar: HTMLElement) {
   if (toolbar.querySelector(`#${BUTTON_ID}`)) return;
-  // X's compose toolbar splits into icon-row (left) and Post button (right).
-  // Append into the icon-row's direct child so we sit alongside image/GIF/poll
-  // icons, not next to the Post button.
-  const iconRow = (toolbar.firstElementChild ?? toolbar) as HTMLElement;
+  // X compose toolbar layout (flex row):
+  //   [image][GIF][poll][...] [audience+Post wrapper, margin-left:auto]
+  // We want to land at the end of the icon row, just before whichever
+  // sibling contains the Post button. Walk up from the Post button until
+  // its parent is the toolbar, that direct child is our insertion anchor.
+  const postBtn = toolbar.querySelector<HTMLElement>(
+    '[data-testid="tweetButton"], [data-testid="tweetButtonInline"]'
+  );
+  let insertBefore: HTMLElement | null = null;
+  if (postBtn) {
+    let node: HTMLElement | null = postBtn;
+    while (node && node.parentElement !== toolbar) node = node.parentElement;
+    insertBefore = node;
+  }
 
   const btn = document.createElement('button');
   btn.id = BUTTON_ID;
@@ -97,8 +107,13 @@ function injectButton(toolbar: HTMLElement) {
     e.stopPropagation();
     triggerPreflight();
   });
-  iconRow.appendChild(btn);
-  console.log('[x-preflight] injected icon button into toolbar');
+  if (insertBefore && insertBefore.parentElement === toolbar) {
+    toolbar.insertBefore(btn, insertBefore);
+    console.log('[x-preflight] injected icon button before Post wrapper');
+  } else {
+    toolbar.appendChild(btn);
+    console.log('[x-preflight] injected icon button at end of toolbar (no Post sibling found)');
+  }
 }
 
 const observer = new MutationObserver(() => {
