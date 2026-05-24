@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>X Pre-flight settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #0f1419;
+        --muted: #536471;
+        --border: #eff3f4;
+        --accent: #1d9bf0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #15202b; --fg: #e7e9ea; --muted: #71767b; --border: #2f3336; }
+      }
+      body { margin: 0; padding: 40px 24px; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 560px; margin: 0 auto; }
+      h1 { font-size: 24px; margin: 0 0 6px; }
+      .lede { color: var(--muted); margin: 0 0 28px; }
+      label { display: block; font-weight: 600; margin: 18px 0 6px; }
+      input[type="text"], input[type="password"], select { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+      .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+      .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+      button.primary { margin-top: 24px; background: var(--accent); color: white; border: 0; padding: 10px 22px; border-radius: 9999px; font-weight: 700; cursor: pointer; }
+      button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--border); padding: 8px 16px; border-radius: 9999px; font-weight: 600; cursor: pointer; }
+      .status { margin-top: 12px; min-height: 18px; font-size: 13px; }
+      .status.ok { color: #00ba7c; }
+      .status.err { color: #f4212e; }
+      .privacy { margin-top: 36px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 12px; }
+      .privacy strong { color: var(--fg); }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>X Pre-flight</h1>
+      <p class="lede">Score X drafts against the documented algorithm weights before you post. Routes through your local pc-agent so no API key leaves your machine.</p>
+
+      <label for="daemonUrl">Local agent URL</label>
+      <input type="text" id="daemonUrl" placeholder="http://127.0.0.1:7321" />
+      <div class="hint">Where your local daemon exposes a <code>POST /gemini</code> endpoint. Default port is the reference implementation's.</div>
+
+      <label for="bearer">Bearer token</label>
+      <input type="password" id="bearer" placeholder="LOCAL_AGENT_BEARER" autocomplete="off" />
+      <div class="hint">The bearer your daemon requires on the <code>Authorization</code> header. Stored in <code>chrome.storage.sync</code> only.</div>
+
+      <label for="model">Gemini model</label>
+      <select id="model">
+        <option value="flash">Flash (fast, default, free on subscription)</option>
+        <option value="pro">Pro (slower, uses AI Pro daily quota)</option>
+      </select>
+
+      <div class="row">
+        <input type="checkbox" id="autoOpen" />
+        <label for="autoOpen" style="margin: 0; font-weight: 400;">Auto-open panel for drafts longer than 50 chars</label>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="save">Save</button>
+        <button class="secondary" id="test">Test connection</button>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="privacy">
+        <strong>Privacy:</strong> Your draft and bearer token go directly from this browser to your local pc-agent at the URL above. No third-party server. No telemetry. Open source &mdash; <a href="https://github.com/PythonLuvr/x-preflight" target="_blank" rel="noreferrer">audit the network calls yourself</a>.
+      </div>
+    </main>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

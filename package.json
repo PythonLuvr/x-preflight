@@ -1,0 +1,19 @@
+{
+  "name": "x-preflight",
+  "version": "0.1.0",
+  "description": "Score X (Twitter) drafts against the documented X algorithm signal weights before you post. No API key required; routes through a local CLI bridge.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "zip": "node scripts/zip-dist.mjs"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.28",
+    "@types/chrome": "^0.0.270",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.2"
+  }
+}
