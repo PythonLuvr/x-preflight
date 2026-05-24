@@ -73,10 +73,15 @@ Then in Chrome or Edge:
 ## Usage
 
 1. Open X.com, click into the compose box
-2. Type a draft
-3. Click **Pre-flight** in the compose toolbar
+2. Type a draft (at least 20 characters)
+3. Trigger Pre-flight by any of:
+   - Clicking the extension icon in your browser toolbar
+   - Pressing `Ctrl+Shift+P` (or `Cmd+Shift+P` on Mac)
+   - Clicking the **Pre-flight** pill in the compose toolbar, if X's current DOM exposes one
 4. Read the breakdown, click **Use this** on a suggestion, or **Re-score** after editing
 5. Post
+
+When you're not on x.com, clicking the extension icon opens settings instead.
 
 ## Privacy
 

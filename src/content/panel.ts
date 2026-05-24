@@ -5,6 +5,7 @@ import type { Dimension, ScoreResponse } from '../lib/types';
 let root: HTMLElement | null = null;
 let currentTextarea: HTMLElement | null = null;
 let currentDraft = '';
+const MIN_DRAFT_CHARS = 20;
 
 const PANEL_ID = 'x-preflight-panel';
 
@@ -41,13 +42,30 @@ export function mountPanel(): void {
   host.style.setProperty('--xpf-accent', '#1d9bf0');
 }
 
-export function openPanelWithDraft(draft: string, textarea: HTMLElement): void {
+export function openPanelWithDraft(draft: string, textarea: HTMLElement | null): void {
   if (!root) return;
   currentDraft = draft;
   currentTextarea = textarea;
   root.style.display = 'flex';
+  if (draft.trim().length < MIN_DRAFT_CHARS) {
+    renderEmptyDraft();
+    return;
+  }
   renderLoading();
   void runScore();
+}
+
+function renderEmptyDraft(): void {
+  if (!root) return;
+  root.innerHTML = `
+    ${header()}
+    <div style="padding:20px 16px; color:var(--xpf-fg);">
+      <div style="font-weight:600; margin-bottom:8px;">No draft to score yet.</div>
+      <div style="font-size:13px; color:var(--xpf-muted); line-height:1.5;">
+        Click into the X compose box, type your draft (at least ${MIN_DRAFT_CHARS} characters), then click the extension icon again — or use <kbd style="padding:1px 6px; border:1px solid var(--xpf-border); border-radius:4px; font-family:monospace;">Ctrl+Shift+P</kbd>.
+      </div>
+    </div>`;
+  bindCommon();
 }
 
 function closePanel(): void {

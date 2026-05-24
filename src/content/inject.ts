@@ -3,32 +3,54 @@ import { mountPanel, openPanelWithDraft } from './panel';
 // X uses two compose surfaces:
 //   - the modal opened from the global "Post" button
 //   - the inline composer on the home timeline
-// Both share data-testid hooks. The textbox is data-testid="tweetTextarea_0",
-// the toolbar (where we add the Pre-flight button) is data-testid="toolBar".
+// Both share `data-testid="tweetTextarea_0"` for the editable region, and
+// `data-testid="toolBar"` for the action row. The toolbar can render
+// inside a portal or shift around with A/B tests, so we never depend on
+// finding it. The textarea is the canonical anchor.
 
 const BUTTON_ID = 'x-preflight-btn';
 const BUTTON_LABEL = 'Pre-flight';
 
 let panelMounted = false;
 
-function findToolbars(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>('[data-testid="toolBar"]'));
+function ensurePanel() {
+  if (!panelMounted) {
+    mountPanel();
+    panelMounted = true;
+  }
 }
 
-function findDraftTextarea(toolbar: HTMLElement): HTMLElement | null {
-  // Walk up to the closest composer container, then find the textbox inside.
-  let node: HTMLElement | null = toolbar;
-  for (let i = 0; i < 8 && node; i++) {
-    const tb = node.querySelector<HTMLElement>('[data-testid^="tweetTextarea_"]');
-    if (tb) return tb;
-    node = node.parentElement;
-  }
-  return null;
+function findActiveTextarea(): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="tweetTextarea_"]'));
+  if (all.length === 0) return null;
+  // prefer the textarea that is visible AND focused, then visible, then first.
+  const focused = all.find(el => el === document.activeElement);
+  if (focused) return focused;
+  const visible = all.find(el => el.getBoundingClientRect().height > 0);
+  return visible ?? all[0];
 }
 
 function readDraft(textarea: HTMLElement): string {
-  // X uses contenteditable Draft.js. innerText preserves the visible text.
   return (textarea.innerText ?? '').trim();
+}
+
+function triggerPreflight() {
+  const textarea = findActiveTextarea();
+  if (!textarea) {
+    console.warn('[x-preflight] no compose textarea found on page');
+    ensurePanel();
+    // Open panel with a clear message so user knows what to do
+    openPanelWithDraft('', document.body);
+    return;
+  }
+  ensurePanel();
+  openPanelWithDraft(readDraft(textarea), textarea);
+}
+
+// === In-page pill button (best-effort fallback / discovery) ===
+
+function findToolbars(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-testid="toolBar"]'));
 }
 
 function injectButton(toolbar: HTMLElement) {
@@ -53,29 +75,39 @@ function injectButton(toolbar: HTMLElement) {
   } satisfies Partial<CSSStyleDeclaration>);
   btn.addEventListener('mouseenter', () => (btn.style.opacity = '1'));
   btn.addEventListener('mouseleave', () => (btn.style.opacity = '0.9'));
-  btn.addEventListener('click', () => {
-    const textarea = findDraftTextarea(toolbar);
-    if (!textarea) {
-      console.warn('[x-preflight] could not find draft textarea for toolbar', toolbar);
-      return;
-    }
-    const draft = readDraft(textarea);
-    if (!panelMounted) {
-      mountPanel();
-      panelMounted = true;
-    }
-    openPanelWithDraft(draft, textarea);
-  });
+  btn.addEventListener('click', triggerPreflight);
   toolbar.appendChild(btn);
+  console.log('[x-preflight] injected pill button into toolbar');
 }
 
 const observer = new MutationObserver(() => {
   for (const tb of findToolbars()) injectButton(tb);
 });
-
 observer.observe(document.body, { childList: true, subtree: true });
-
-// Initial pass in case the toolbar is already present.
 for (const tb of findToolbars()) injectButton(tb);
+
+// === Listen for the toolbar-icon trigger from the service worker ===
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'preflight:trigger') {
+    triggerPreflight();
+    sendResponse({ ok: true });
+    return false;
+  }
+  return false;
+});
+
+// === Keyboard shortcut: Ctrl+Shift+P (or Cmd+Shift+P on Mac) ===
+
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.shiftKey && e.key.toLowerCase() === 'p') {
+    const ta = findActiveTextarea();
+    if (ta) {
+      e.preventDefault();
+      triggerPreflight();
+    }
+  }
+});
 
 console.log('[x-preflight] content script loaded');
