@@ -49,7 +49,7 @@ And responds with:
 { "ok": true, "text": "<gemini stdout>", "rateLimited": false, "durationMs": 1234 }
 ```
 
-The reference implementation is [ej-brain-pc-agent](https://github.com/PythonLuvr/ej-brain-pc-agent). Any local daemon that satisfies the above contract works. Write your own if you prefer.
+Any local daemon that satisfies the above contract works. Write your own if you prefer.
 
 ## Requirements
 
@@ -86,6 +86,14 @@ Then in Chrome or Edge:
 5. Post
 
 When you're not on x.com, clicking the extension icon opens settings instead.
+
+## Source-grounded drafts
+
+Pre-flight scores the draft in the compose box. For research-heavy posts, prepare the draft from a separate evidence packet first, then score only the final text.
+
+A useful evidence packet can come from notes, analytics exports, or an approved OpenClaw/TweetClaw X export and should stay outside the extension. Include public source URLs or post IDs, relevant excerpts, and metrics you are allowed to cite. Keep account actions separate: Pre-flight does not search, post, schedule, reply, like, or mutate your X account.
+
+When a draft depends on source evidence, keep the evidence available while reviewing the score. Treat any rewrite suggestion that adds unsupported numbers, claims, or testimonials as a prompt failure and revise manually before posting.
 
 ## Privacy
 

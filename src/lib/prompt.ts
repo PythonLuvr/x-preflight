@@ -49,7 +49,7 @@ Return ONLY valid JSON. No prose, no markdown fence. Schema:
   ]
 }
 
-Constraints on suggestions: each rewrite must be a complete standalone post under 280 characters. No em dashes (use periods, commas, parens, or restructure). No hashtags unless the draft already uses them. Match the voice and register of the draft. Do not add emojis the draft did not have.
+Constraints on suggestions: each rewrite must be a complete standalone post under 280 characters. No em dashes (use periods, commas, parens, or restructure). No hashtags unless the draft already uses them. Match the voice and register of the draft. Do not add emojis the draft did not have. Do not add numbers, testimonials, source claims, or product outcomes that are not already present in the draft.
 
 If the draft is fewer than 20 characters or looks like a placeholder ("test", "asdf", "tweet here"), return all zeros and a single suggestion: { "rewrite": "", "reason": "flesh out the draft first. there is not enough text to score" }.
 
